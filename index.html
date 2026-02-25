@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>¿Cuánto será mi capital en el futuro?</title>
+
+  <style>
+    :root{
+      --text:#111827;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --focus:#3b82f6;
+
+      /* Brand */
+      --brand:#262776;
+      --brand-weak: rgba(38,39,118,.14);
+
+      --card:#ffffff;
+      --shadow: 0 10px 30px rgba(0,0,0,.06);
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+    body{ margin:0; font-family:var(--font); color:var(--text); background:#f8fafc; }
+    .wrap{ max-width: 1020px; margin: 34px auto; padding: 0 16px 40px; }
+    .panel{ background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); padding: 26px; }
+
+    h1{ margin: 0 0 10px; text-align:center; font-size: 34px; letter-spacing:-.02em; }
+    .subtitle{
+      max-width: 820px;
+      margin: 0 auto 22px;
+      text-align:center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap: 52px; }
+    @media (max-width: 900px){ .grid{ grid-template-columns: 1fr; gap: 26px; } }
+
+    .label{ font-weight:700; margin-bottom:8px; }
+    .help{ color:var(--muted); font-size:13px; margin-top:8px; line-height:1.35; }
+    .field{ margin-bottom: 22px; }
+
+    /* Inputs with prefix/suffix */
+    .inputWrap{ position:relative; }
+    .prefix, .suffix{
+      position:absolute;
+      top:50%;
+      transform:translateY(-50%);
+      color: var(--muted);
+      font-weight:800;
+      font-size: 14px;
+      pointer-events:none;
+      user-select:none;
+    }
+    .prefix{ left:12px; }
+    .suffix{ right:12px; }
+
+    input[type="text"], input[type="number"], select{
+      width:100%; box-sizing:border-box; border:1px solid var(--line);
+      border-radius: 10px; padding: 12px 12px; font-size: 16px; outline: none; background:#fff;
+    }
+    .hasPrefix{ padding-left: 30px !important; }
+    .hasSuffix{ padding-right: 34px !important; }
+    input:focus, select:focus{ border-color: var(--focus); box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+
+    .toggle{ display:flex; gap:10px; margin-top:10px; }
+    .btn{
+      flex:1; border:1px solid var(--line); background:#fff; border-radius: 12px;
+      padding: 12px 14px; font-weight:700; cursor:pointer; font-size: 15px;
+    }
+    .btn.active{ border-color: var(--focus); box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+
+    .rightTop{ display:flex; flex-direction:column; gap:14px; margin-top: 6px; }
+    .statTitle{ font-weight:800; font-size: 18px; }
+    .statValue{ font-size: 18px; margin-top:6px; }
+
+    .highlight{
+      text-decoration: underline;
+      text-decoration-color: #fde047;
+      text-decoration-thickness: 8px;
+      text-underline-offset: 6px;
+    }
+
+    .chartCard{ border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+    .legend{ display:flex; gap:16px; align-items:center; margin-bottom: 8px; font-size:13px; color: var(--muted); }
+    .legItem{ display:flex; gap:8px; align-items:center; }
+    .box{ width:22px;height:10px;border-radius:3px; border:2px solid var(--brand); background:var(--brand-weak); }
+    .dash{ width:24px;height:0;border-top:3px dashed #111827; }
+
+    canvas{ width:100%; height: 270px; display:block; }
+    .placeholder{
+      border:1px dashed var(--line);
+      border-radius:14px;
+      padding:16px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.4;
+      background:#fff;
+    }
+
+    /* Aportes extraordinarios */
+    .extrasHeader{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .addExtra{
+      width:auto;
+      flex:0 0 auto;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#fff;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .addExtra:hover{ border-color:#d1d5db; }
+    .extrasList{ display:flex; flex-direction:column; gap:10px; }
+    .extraRow{
+      display:grid;
+      grid-template-columns: 1.2fr .9fr 44px;
+      gap:10px;
+      align-items:center;
+    }
+    .removeExtra{
+      height:44px;
+      width:44px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#fff;
+      cursor:pointer;
+      font-weight:800;
+      color: var(--muted);
+    }
+    .removeExtra:hover{ color:var(--text); border-color:#d1d5db; }
+
+    .rule4{
+      border-top:1px solid var(--line);
+      margin-top:22px;
+      padding-top:14px;
+      font-size:12px;
+      color:#111827;
+      line-height:1.5;
+      white-space:pre-wrap;
+    }
+
+    .disclaimer{
+      margin-top:14px;
+      padding-top:14px;
+      border-top:1px solid var(--line);
+      font-size:12px;
+      color:var(--muted);
+      font-style: italic;
+      line-height:1.5;
+      white-space:pre-wrap;
+    }
+
+    .author{
+      margin-top:12px;
+      font-size:12px;
+      color:var(--muted);
+      font-weight:700;
+      text-align:center;
+    }
+
+    .social{
+      margin-top: 12px;
+      display:flex;
+      justify-content:center;
+      gap:10px;
+    }
+    .icon{
+      width:36px;
+      height:36px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border:1px solid var(--line);
+      border-radius:999px;
+      color: var(--muted);
+      background:#fff;
+      text-decoration:none;
+    }
+    .icon:hover{ color: var(--text); border-color:#d1d5db; }
+
+    .footerBrand{ margin-top: 14px; display:flex; justify-content:center; }
+    .logo{ height:28px; width:auto; opacity:0.95; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="panel">
+
+      <h1>¿Cuánto será mi capital en el futuro?</h1>
+      <div class="subtitle">
+        Las inversiones en bolsa (por ejemplo, ETFs) crecen con <b>interés compuesto</b>: no solo gana sobre lo que aportó,
+        sino también sobre lo que su inversión generó en periodos anteriores. Por eso, con el tiempo, el crecimiento suele
+        acelerarse: el “interés” se calcula sobre un capital cada vez mayor, no solo sobre el monto inicial.
+      </div>
+
+      <div class="grid">
+        <!-- IZQUIERDA -->
+        <div>
+          <div class="field">
+            <div class="label">Aporte inicial (USD) - opcional</div>
+            <div class="inputWrap">
+              <span class="prefix">$</span>
+              <input id="current" class="hasPrefix" type="text" inputmode="decimal" value="" />
+            </div>
+            <div class="help">Ingrese el capital con el que va a iniciar. Puede dejarlo en blanco si no hará ningún aporte inicial.</div>
+          </div>
+
+          <div class="field">
+            <div class="label">Aporte (USD)</div>
+            <div class="inputWrap">
+              <span class="prefix">$</span>
+              <input id="contrib" class="hasPrefix" type="text" inputmode="decimal" value="" />
+            </div>
+
+            <div class="toggle" role="tablist" aria-label="Frecuencia de aportes">
+              <button id="btnMonthly" class="btn active" type="button">Mensual</button>
+              <button id="btnAnnually" class="btn" type="button">Anual</button>
+            </div>
+            <div class="help">Digite el monto y elija cada cuánto aportará.</div>
+          </div>
+
+          <div class="field">
+            <div class="label">Años para invertir</div>
+            <input id="years" type="number" min="0" step="1" value="" />
+            <div class="help">Cuánto tiempo planea invertir.</div>
+          </div>
+
+          <div class="field">
+            <div class="label">Retorno anual estimado</div>
+            <div class="inputWrap">
+              <input id="rate" class="hasSuffix" type="text" inputmode="decimal" value="" />
+              <span class="suffix">%</span>
+            </div>
+            <div class="help">Promedio anual esperado (estimado).</div>
+          </div>
+
+          <!-- APORTES EXTRAORDINARIOS -->
+          <div class="field">
+            <div class="extrasHeader">
+              <div class="label" style="margin:0;">Aportes extraordinarios - opcional:</div>
+              <button id="addExtraBtn" class="addExtra" type="button">Agregar aporte adicional</button>
+            </div>
+
+            <div id="extrasList" class="extrasList"></div>
+
+            <div class="help">
+              Agregue aportes únicos para ver cómo pueden impulsar su crecimiento. Seleccione el año (1, 2, 3…) en que haría el aporte.
+            </div>
+          </div>
+        </div>
+
+        <!-- DERECHA -->
+        <div>
+          <div class="rightTop">
+            <div>
+              <div class="statTitle">Capital final: <span id="fv" class="statValue highlight">$0.00</span></div>
+            </div>
+            <div>
+              <div class="statTitle">Ingreso pasivo anual una vez cumplido el plazo (usando regla del 4%)*</div>
+              <div id="income" class="statValue">$0.00 / año · $0.00 / mes</div>
+            </div>
+          </div>
+
+          <div class="chartCard">
+            <div class="legend">
+              <div class="legItem"><span class="box"></span> Crecimiento de la inversión</div>
+              <div class="legItem"><span class="dash"></span> Total aportado</div>
+            </div>
+
+            <div id="chartPlaceholder" class="placeholder" style="display:block;">
+              Ingrese valores (por ejemplo: años ≥ 1, tasa > 0 y un aporte o inversión inicial) para ver la gráfica.
+            </div>
+
+            <canvas id="chart" width="900" height="340" style="display:none;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="rule4">
+*<b>Regla del 4%:</b> referencia basada en estudios históricos del mercado que sugiere que retirar aproximadamente un 4% anual del capital acumulado podría permitir que el dinero dure durante varias décadas. No representa un rendimiento garantizado ni un ingreso inmediato, sino una aproximación teórica para visualizar el potencial de un capital a largo plazo.
+      </div>
+
+      <div class="disclaimer">
+El contenido compartido en esta página tiene fines educativos e informativos. No constituye asesoría financiera, legal ni fiscal personalizada. Toda decisión de inversión, ahorro o endeudamiento es responsabilidad exclusiva de cada persona, quien debe evaluar su situación personal, objetivos y tolerancia al riesgo antes de tomar cualquier decisión. Los resultados pasados no garantizan resultados futuros. Invertir implica riesgos, incluida la posible pérdida de capital. Antes de realizar cualquier inversión, se recomienda informarse adecuadamente.
+      </div>
+
+      <div class="author">Contenido original creado por Francisco Garro</div>
+
+      <div class="social">
+        <a class="icon" href="https://instagram.com/franciscogarroo" target="_blank" rel="noopener" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="currentColor" d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9A5.5 5.5 0 0 1 16.5 22h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.25-2.1a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"/>
+          </svg>
+        </a>
+
+        <!-- TikTok (SVG más “normal” y mejor centrado en monocromo) -->
+        <a class="icon" href="https://www.tiktok.com/@franciscogarroo" target="_blank" rel="noopener" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="currentColor" d="M21 8.2c-2.2 0-4.1-.7-5.6-2.1V16c0 3.6-2.9 6.5-6.5 6.5S2.4 19.6 2.4 16.1s2.9-6.5 6.5-6.5c.4 0 .8 0 1.2.1v3.3c-.4-.2-.8-.3-1.2-.3-1.8 0-3.3 1.5-3.3 3.3s1.5 3.3 3.3 3.3 3.3-1.5 3.3-3.3V1.6h3.3c.2 2.2 2 4 4.2 4.2v2.4Z"/>
+          </svg>
+        </a>
+      </div>
+
+      <div class="footerBrand">
+        <img class="logo" src="logo.png" alt="Logo Francisco Garro">
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let freq = "monthly";
+
+    const btnMonthly = $("btnMonthly");
+    const btnAnnually = $("btnAnnually");
+
+    const extrasList = $("extrasList");
+    const addExtraBtn = $("addExtraBtn");
+
+    function parseMoney(v){
+      const cleaned = String(v).replace(/[$,\s]/g,'');
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : 0;
+    }
+    function parseRate(v){
+      const cleaned = String(v).replace('%','').trim();
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : 0;
+    }
+    function moneyFmt(n){
+      return n.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2});
+    }
+    function moneyFmt0(n){
+      return n.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+    }
+
+    function shouldShowChart(current, contrib, years, rate, extrasTotal){
+      if (years < 1) return false;
+      if (rate <= 0) return false;
+      if (current <= 0 && contrib <= 0 && extrasTotal <= 0) return false;
+      return true;
+    }
+
+    function niceMax(maxY){
+      if (maxY <= 0) return 1;
+      const pow = Math.pow(10, Math.floor(Math.log10(maxY)));
+      const n = maxY / pow;
+      let step;
+      if (n <= 1) step = 1;
+      else if (n <= 2) step = 2;
+      else if (n <= 5) step = 5;
+      else step = 10;
+      return step * pow;
+    }
+
+    function getExtras(){
+      const rows = extrasList.querySelectorAll(".extraRow");
+      const extras = [];
+      rows.forEach(row=>{
+        const amt = parseMoney(row.querySelector("[data-extra-amt]").value);
+        const yr = Number(row.querySelector("[data-extra-year]").value || "");
+        if (amt > 0 && Number.isFinite(yr) && yr >= 1){
+          extras.push({ amount: amt, year: yr });
+        }
+      });
+      return extras;
+    }
+
+    function extrasByYearMap(extras, years){
+      const map = new Map();
+      let total = 0;
+      extras.forEach(e=>{
+        if (e.year >= 1 && e.year <= years){
+          map.set(e.year, (map.get(e.year) || 0) + e.amount);
+          total += e.amount;
+        }
+      });
+      return { map, total };
+    }
+
+    function buildYearOptions(years, selected){
+      const y = Number(selected);
+      let html = `<option value="" ${(!y ? "selected": "")} disabled>Año</option>`;
+      for(let i=1;i<=years;i++){
+        html += `<option value="${i}" ${(i===y ? "selected": "")}>${i}</option>`;
+      }
+      return html;
+    }
+
+    function updateYearDropdowns(){
+      const years = Math.max(0, Math.floor(Number($("years").value || 0)));
+      const selects = extrasList.querySelectorAll("select[data-extra-year]");
+      selects.forEach(sel=>{
+        const currentVal = sel.value;
+        sel.innerHTML = buildYearOptions(years || 1, currentVal);
+        if (years > 0 && currentVal && Number(currentVal) <= years){
+          sel.value = currentVal;
+        } else {
+          sel.value = "";
+        }
+      });
+    }
+
+    // Modelo anualizado simple (igual al que venías usando):
+    // Mensual => anual equivalente (aporte*12), Anual => aporte
+    // Aportes extraordinarios => se suman en el año indicado (al final de ese año)
+    function computeSeries(){
+      const current = parseMoney($("current").value);
+      const contrib = parseMoney($("contrib").value);
+      const years = Math.max(0, Math.floor(Number($("years").value || 0)));
+      const rAnnual = parseRate($("rate").value)/100;
+
+      const extras = getExtras();
+      const { map: extraMap, total: extrasTotal } = extrasByYearMap(extras, years);
+
+      const points = [];
+      let value = current;
+      let principal = current;
+
+      if (years === 0) return { current, contrib, years, r: rAnnual, points, finalValue: value, extrasTotal };
+
+      const annualContrib = (freq === "monthly") ? contrib * 12 : contrib;
+
+      for (let y=1; y<=years; y++){
+        value *= (1 + rAnnual);
+
+        const extraThisYear = extraMap.get(y) || 0;
+        value += annualContrib + extraThisYear;
+
+        principal += annualContrib + extraThisYear;
+
+        points.push({ year: y, value, principal });
+      }
+
+      return { current, contrib, years, r: rAnnual, points, finalValue: value, extrasTotal };
+    }
+
+    function drawTextWithHalo(ctx, text, x, y){
+      ctx.save();
+      ctx.lineWidth = 5;                // “halo” blanco para contraste
+      ctx.strokeStyle = "rgba(255,255,255,0.95)";
+      ctx.strokeText(text, x, y);
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    function drawChart(points){
+      const canvas = $("chart");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0,0,W,H);
+
+      // Más espacio a la izquierda para etiquetas más grandes y legibles
+      const padL = 104, padR = 18, padT = 16, padB = 60;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const rawMax = Math.max(...points.map(p=>p.value), ...points.map(p=>p.principal), 1);
+      const maxY = niceMax(rawMax);
+      const minY = 0;
+
+      const xFor = (i) => padL + (i/(points.length-1 || 1))*plotW;
+      const yFor = (y) => padT + (1 - (y - minY)/(maxY - minY))*plotH;
+
+      // Rejilla
+      ctx.strokeStyle = "#e5e7eb";
+      ctx.lineWidth = 1;
+      const gridLines = 6;
+      for(let i=0;i<gridLines;i++){
+        const y = padT + (i/(gridLines-1))*plotH;
+        ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
+      }
+
+      // Ejes
+      ctx.strokeStyle = "#d1d5db";
+      ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H-padB); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padL, H-padB); ctx.lineTo(W-padR, H-padB); ctx.stroke();
+
+      // Etiquetas (más grandes + más oscuras + halo)
+      ctx.fillStyle = "#111827";
+      ctx.font = "700 13px ui-sans-serif, system-ui";
+      ctx.textBaseline = "alphabetic";
+
+      // Y labels (valores exactos, no redondeo por miles)
+      const step = maxY / (gridLines - 1);
+      for(let i=0;i<gridLines;i++){
+        const val = maxY - i * step;
+        const y = padT + (i/(gridLines-1))*plotH;
+        drawTextWithHalo(ctx, moneyFmt0(val), 12, y+5);
+      }
+
+      // X labels
+      const yearsTotal = points.length;
+      const showAll = yearsTotal <= 12;
+      for(let i=0;i<points.length;i++){
+        const yr = points[i].year;
+        const show = showAll || yr === 1 || yr === yearsTotal || (yr % 2 === 0);
+        if(show){
+          const x = xFor(i);
+          drawTextWithHalo(ctx, String(yr), x-3, H-22);
+        }
+      }
+
+      // Área
+      ctx.beginPath();
+      points.forEach((p,i)=>{
+        const x = xFor(i);
+        const y = yFor(p.value);
+        if(i===0) ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+      });
+      ctx.lineTo(xFor(points.length-1), yFor(0));
+      ctx.lineTo(xFor(0), yFor(0));
+      ctx.closePath();
+      ctx.fillStyle = "rgba(38,39,118,.14)";
+      ctx.fill();
+
+      // Línea crecimiento (brand)
+      ctx.beginPath();
+      points.forEach((p,i)=>{
+        const x = xFor(i);
+        const y = yFor(p.value);
+        if(i===0) ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+      });
+      ctx.strokeStyle = "#262776";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Principal punteado + puntos
+      ctx.setLineDash([7,6]);
+      ctx.beginPath();
+      points.forEach((p,i)=>{
+        const x = xFor(i);
+        const y = yFor(p.principal);
+        if(i===0) ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+      });
+      ctx.strokeStyle = "#111827";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      points.forEach((p,i)=>{
+        const x = xFor(i);
+        const y = yFor(p.principal);
+        ctx.beginPath();
+        ctx.arc(x,y,4,0,Math.PI*2);
+        ctx.fillStyle = "#111827";
+        ctx.fill();
+      });
+    }
+
+    function update(){
+      updateYearDropdowns();
+
+      const { current, contrib, years, r, points, finalValue, extrasTotal } = computeSeries();
+
+      const annualIncome = finalValue * 0.04;
+      const monthlyIncome = annualIncome / 12;
+
+      $("fv").textContent = moneyFmt(finalValue);
+      $("income").textContent = `${moneyFmt(annualIncome)} / año · ${moneyFmt(monthlyIncome)} / mes`;
+
+      const show = shouldShowChart(current, contrib, years, r, extrasTotal);
+
+      $("chart").style.display = show ? "block" : "none";
+      $("chartPlaceholder").style.display = show ? "none" : "block";
+
+      if(show){ drawChart(points); }
+    }
+
+    function addExtraRow(amount="", year=""){
+      const years = Math.max(0, Math.floor(Number($("years").value || 0)));
+
+      const row = document.createElement("div");
+      row.className = "extraRow";
+      row.innerHTML = `
+        <div class="inputWrap">
+          <span class="prefix">$</span>
+          <input class="hasPrefix" type="text" inputmode="decimal" data-extra-amt placeholder="Monto" value="${amount}">
+        </div>
+
+        <select data-extra-year>
+          ${buildYearOptions(years || 1, year)}
+        </select>
+
+        <button type="button" class="removeExtra" aria-label="Eliminar">×</button>
+      `;
+      extrasList.appendChild(row);
+
+      const amtEl = row.querySelector("[data-extra-amt]");
+      const yrEl = row.querySelector("select[data-extra-year]");
+      const rmEl = row.querySelector(".removeExtra");
+
+      amtEl.addEventListener("input", update);
+      amtEl.addEventListener("change", update);
+      yrEl.addEventListener("change", update);
+
+      rmEl.addEventListener("click", ()=>{
+        row.remove();
+        update();
+      });
+
+      update();
+    }
+
+    addExtraBtn.addEventListener("click", ()=> addExtraRow());
+
+    btnMonthly.addEventListener("click", ()=>{
+      freq = "monthly";
+      btnMonthly.classList.add("active");
+      btnAnnually.classList.remove("active");
+      update();
+    });
+    btnAnnually.addEventListener("click", ()=>{
+      freq = "annually";
+      btnAnnually.classList.add("active");
+      btnMonthly.classList.remove("active");
+      update();
+    });
+
+    ["current","contrib","years","rate"].forEach(id=>{
+      $(id).addEventListener("input", update);
+      $(id).addEventListener("change", update);
+    });
+
+    // No update() al cargar, para que la página abra “en blanco” (con placeholder).
+  </script>
+</body>
+</html>
